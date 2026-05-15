@@ -3,7 +3,7 @@ package livraria;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 
-public class LivroDAO {
+public class livroDAO {
 
     public void inserirLivro(String titulo, String autor, double preco) {
 
@@ -19,9 +19,12 @@ public class LivroDAO {
             stmt.setString(2, autor);
             stmt.setDouble(3, preco);
 
-            stmt.execute();
+            stmt.executeUpdate();
 
             System.out.println("Livro inserido com sucesso!");
+
+            stmt.close();
+            conn.close();
 
         } catch (Exception e) {
 
