@@ -1,34 +1,133 @@
 package livraria;
 
+import conexao.conexao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import livro.Livro;
 
-public class livroDAO {
+public class LivroDAO {
 
-    public void inserirLivro(String titulo, String autor, double preco) {
+    // Inserir livro
+    public boolean inserirLivro(Livro livro) {
 
-        String sql = "INSERT INTO livros (titulo, autor, preco) VALUES (?, ?, ?)";
+        String sql =
+            "INSERT INTO livros (id, titulo, autor, preco) VALUES (?, ?, ?, ?)";
 
-        try {
+        try (Connection conn = conexao.conectar()) {
 
-            Connection conn = Conexao.conectar();
+            if (conn == null) {
 
-            PreparedStatement stmt = conn.prepareStatement(sql);
+                System.out.println(
+                    "Não foi possível conectar ao banco."
+                );
 
-            stmt.setString(1, titulo);
-            stmt.setString(2, autor);
-            stmt.setDouble(3, preco);
+                return false;
+            }
 
-            stmt.executeUpdate();
+            int novoId = gerarNovoId(conn);
 
-            System.out.println("Livro inserido com sucesso!");
+            try (PreparedStatement stmt =
+                     conn.prepareStatement(sql)) {
 
-            stmt.close();
-            conn.close();
+                stmt.setInt(1, novoId);
+                stmt.setString(2, livro.getTitulo());
+                stmt.setString(3, livro.getAutor());
+                stmt.setDouble(4, livro.getPreco());
 
-        } catch (Exception e) {
+                int linhasAfetadas = stmt.executeUpdate();
 
-            System.out.println("Erro: " + e.getMessage());
+                if (linhasAfetadas > 0) {
+
+                    System.out.println(
+                        "Livro inserido com sucesso: "
+                        + livro.getTitulo()
+                    );
+
+                    return true;
+                }
+
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                "Erro ao inserir livro: "
+                + e.getMessage()
+            );
         }
+
+        return false;
+    }
+
+    private int gerarNovoId(Connection conn) throws SQLException {
+
+        String sql = "SELECT COALESCE(MAX(id), 0) + 1 FROM livros";
+
+        try (
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery(sql)
+        ) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+
+        return 1;
+    }
+
+    // Listar livros
+    public List<Livro> listarLivros() {
+
+        List<Livro> livros = new ArrayList<>();
+
+        String sql =
+            "SELECT titulo, autor, preco FROM livros";
+
+        try (Connection conn = conexao.conectar()) {
+
+            if (conn == null) {
+
+                System.out.println(
+                    "Não foi possível conectar ao banco."
+                );
+
+                return livros;
+            }
+
+            try (
+                Statement stmt = conn.createStatement();
+
+                ResultSet rs = stmt.executeQuery(sql)
+            ) {
+
+                while (rs.next()) {
+
+                    Livro livro = new Livro(
+
+                        rs.getString("titulo"),
+
+                        rs.getString("autor"),
+
+                        rs.getDouble("preco")
+                    );
+
+                    livros.add(livro);
+                }
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                "Erro ao listar livros: "
+                + e.getMessage()
+            );
+        }
+
+        return livros;
     }
 }

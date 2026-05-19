@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Main",
+      "request": "launch",
+      "mainClass": "livraria.Main",
+      "projectName": "SistemaLivrariaJayme_1e5ce615"
+    },
+    {
+      "type": "java",
+      "name": "Debug livraria.Main",
+      "request": "launch",
+      "mainClass": "livraria.Main",
+      "projectName": "SistemaLivrariaJayme",
+      "cwd": "${workspaceFolder}/src",
+      "console": "internalConsole",
+      "classPaths": [
+        "${workspaceFolder}/Lib/mysql-connector-j-9.6.0.jar"
+      ]
+    }
+  ]
+}
