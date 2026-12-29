@@ -1,0 +1,6 @@
+# Artefatos gerados e configuração local
+out/
+*.class
+.idea/
+*.iml
+.DS_Store
