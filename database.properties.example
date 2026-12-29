@@ -1,0 +1,6 @@
+# Exemplo de configuração do banco MySQL do exercício.
+# Copie para database.properties e ajuste para o seu ambiente local,
+# ou use as variáveis de ambiente DB_URL, DB_USER e DB_PASSWORD.
+db.url=jdbc:mysql://localhost:3306/livraria
+db.user=
+db.password=
